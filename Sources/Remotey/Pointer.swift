@@ -33,9 +33,18 @@ enum Pointer {
               let context = Picture.context(nil, width: width, height: height), let pixels = context.data else { return nil }
         context.interpolationQuality = .high
         context.draw(image, in: rect)
-        return Picture(pixels: Data(bytes: pixels, count: width * height * 4), width: width, height: height,
-                       size: size, hotSpot: cursor.hotSpot)
+        let data = Data(bytes: pixels, count: width * height * 4)
+        // An app hides the pointer in one of two ways: it hides it (a video player), or it sets a pointer
+        // without a single visible pixel (a web page with `cursor: none`, a text field while you type).
+        let hidden = !isVisible || !stride(from: 3, to: data.count, by: 4).contains { data[$0] != 0 }
+        return Picture(pixels: data, width: width, height: height, size: size, hotSpot: cursor.hotSpot, hidden: hidden)
     }
+
+    /// Whether no app hides the pointer. `CGCursorIsVisible` is deprecated and not available from Swift, but
+    /// still the only public word on this; where it is gone, the pointer counts as visible.
+    private static let cursorIsVisible = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGCursorIsVisible")
+        .map { unsafeBitCast($0, to: (@convention(c) () -> Int32).self) }
+    private static var isVisible: Bool { cursorIsVisible.map { $0() != 0 } ?? true }
 
     /// Comparing the pixels is cheap, so the PNG is only made for a picture the phone does not have yet.
     struct Picture: Equatable {
@@ -45,6 +54,8 @@ enum Pointer {
         /// In points, like the hot spot: the place inside the picture that sits at the pointer's location.
         let size: CGSize
         let hotSpot: CGPoint
+        /// No app shows the pointer now: the phone draws neither it nor the ring around it.
+        var hidden = false
 
         var png: Data? {
             var pixels = pixels

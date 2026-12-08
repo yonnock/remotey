@@ -313,7 +313,8 @@ enum Wire {
     static func cursor(_ picture: Pointer.Picture) -> String? {
         picture.png.map {
             #"{"t":"cursor","png":"\#($0.base64EncodedString())","w":\#(Double(picture.size.width)),"#
-                + #""h":\#(Double(picture.size.height)),"x":\#(Double(picture.hotSpot.x)),"y":\#(Double(picture.hotSpot.y))}"#
+                + #""h":\#(Double(picture.size.height)),"x":\#(Double(picture.hotSpot.x)),"y":\#(Double(picture.hotSpot.y)),"#
+                + #""hidden":\#(picture.hidden)}"#
         }
     }
 }
