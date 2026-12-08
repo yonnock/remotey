@@ -67,6 +67,10 @@ final class WireTests: XCTestCase {
         XCTAssertEqual([cursor["w"], cursor["h"], cursor["x"], cursor["y"]].map { $0 as? Double }, [2, 3, 1, 0.5])
         let png = try XCTUnwrap(Data(base64Encoded: try XCTUnwrap(cursor["png"] as? String)))
         XCTAssertEqual(Array(png.prefix(4)), [0x89, 0x50, 0x4e, 0x47])
+        XCTAssertEqual(cursor["hidden"] as? Bool, false)
+        let hidden = Pointer.Picture(pixels: Data(count: 4), width: 1, height: 1, size: CGSize(width: 1, height: 1),
+                                     hotSpot: .zero, hidden: true)
+        XCTAssertEqual(try object(try XCTUnwrap(Wire.cursor(hidden)))["hidden"] as? Bool, true)
     }
 
     /// Names and titles come from apps and web pages: whatever they hold, the message stays one JSON object.

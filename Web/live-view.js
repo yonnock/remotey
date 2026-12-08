@@ -330,11 +330,13 @@ export class LiveView {
     this.fitCursor();
   }
 
-  // The Mac's pointer is not part of the stream. It arrives as a picture whenever its shape changes.
-  setCursor({ png, w, h, x, y }) {
+  // The Mac's pointer is not part of the stream. It arrives as a picture whenever its shape changes. Where an
+  // app hides it, a video for example, the ring around it goes too.
+  setCursor({ png, w, h, x, y, hidden = false }) {
     if (this.closed) return;
     this.pointer = { w, h, x, y };
     this.cursor.src = 'data:image/png;base64,' + png;
+    this.aim.style.visibility = hidden ? 'hidden' : '';
     this.fitCursor();
   }
 

@@ -353,6 +353,18 @@ test('the pointer picture is as large as in the view, but at least half its size
   } finally { s.player.close(); }
 });
 
+test('where an app hides the pointer, the ring around it goes too', () => {
+  const s = setup();
+  try {
+    s.player.setCursor({ png: 'AAAA', w: 28, h: 40, x: 5, y: 5, hidden: false });
+    assert.equal(s.aim.style.visibility, '');
+    s.player.setCursor({ png: 'AAAA', w: 1, h: 1, x: 0, y: 0, hidden: true });
+    assert.equal(s.aim.style.visibility, 'hidden');
+    s.player.setCursor({ png: 'AAAA', w: 28, h: 40, x: 5, y: 5 }); // an older agent says nothing: shown
+    assert.equal(s.aim.style.visibility, '');
+  } finally { s.player.close(); }
+});
+
 test('while the display has another shape than the picture, the pointer stays on its place in the cropped picture', async () => {
   const s = setup();
   try {
